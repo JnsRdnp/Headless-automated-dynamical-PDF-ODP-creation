@@ -2,13 +2,9 @@ import os
 from os.path import abspath
 import uno
 from com.sun.star.beans import PropertyValue
-from com.sun.star.util import SearchDescriptor
 
-# Environment setup
-os.environ["UNO_PATH"] = "/usr/lib/libreoffice/program"
 os.environ["HOME"] = "/tmp"
 
-# Placeholder values
 replacement_values = {
     "{{PVM}}": "Esimerkkikatu 12",
     "{{kohteennimi}}": "Testitie Oy 50",
@@ -17,7 +13,7 @@ replacement_values = {
     "{{kohteenosoite}}": "Testitie 50"
 }
 
-# --- Connect to LibreOffice ---
+# --- Connect via socket (same as your ODP script) ---
 local_ctx = uno.getComponentContext()
 resolver = local_ctx.ServiceManager.createInstanceWithContext(
     "com.sun.star.bridge.UnoUrlResolver", local_ctx
@@ -32,7 +28,7 @@ desktop = smgr.createInstanceWithContext(
     "com.sun.star.frame.Desktop", ctx
 )
 
-# --- Open ODT template ---
+# --- Open template ---
 template_path = abspath("/app/templates/odtskriptitesti.odt")
 template_url = uno.systemPathToFileUrl(template_path)
 
@@ -40,9 +36,7 @@ document = desktop.loadComponentFromURL(
     template_url, "_blank", 0, ()
 )
 
-# --- Replace placeholders (Writer text flow) ---
-text = document.Text
-
+# --- Replace placeholders ---
 for placeholder, value in replacement_values.items():
     search = document.createSearchDescriptor()
     search.SearchString = placeholder
@@ -52,7 +46,7 @@ for placeholder, value in replacement_values.items():
         found.String = value
         found = document.findNext(found.End, search)
 
-# --- Save new ODT ---
+# --- Save ODT ---
 odt_output_path = abspath("/app/output/generated_document.odt")
 odt_output_url = uno.systemPathToFileUrl(odt_output_path)
 
@@ -68,7 +62,6 @@ pdf_props = (
 
 document.storeToURL(pdf_output_url, pdf_props)
 
-# --- Close ---
 document.close(True)
 
 print("Generated files:")
