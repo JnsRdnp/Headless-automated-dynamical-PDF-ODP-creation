@@ -1,0 +1,21 @@
+# Generated output files
+output/
+*.pdf
+
+templates/
+
+# LibreOffice temp / lock files
+.~lock.*#
+*.tmp
+*.bak
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Docker leftovers (optional)
+*.log
